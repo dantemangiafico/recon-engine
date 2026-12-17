@@ -56,7 +56,7 @@ leak = query("""
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Eventos conciliados", f"{kpi.settled / kpi.events:.2%}", f"{int(kpi.events):,} eventos", delta_color="off")
-c2.metric("Volumen cobrado", f"USD {kpi.gross_volume:,.0f}")
+c2.metric("Volumen cobrado", f"USD {kpi.gross_volume / 1e6:,.1f} M")
 c3.metric("Fuga detectada", f"USD {leak.usd:,.0f}", f"{leak.usd / kpi.gross_volume:.2%} del volumen", delta_color="off")
 c4.metric(
     "Hallazgos materiales",
