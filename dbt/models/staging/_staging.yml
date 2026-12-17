@@ -1,0 +1,80 @@
+version: 2
+
+sources:
+  - name: billing
+    description: Internal billing system (attached read-only DuckDB database).
+    database: billing
+    schema: main
+    tables:
+      - name: customers
+      - name: invoices
+
+models:
+  - name: stg_gateway__events
+    description: One row per gateway event (charge, refund, chargeback), amounts in USD.
+    columns:
+      - name: gateway_event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [charge, refund, chargeback]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [succeeded, failed]
+      - name: created_at_utc
+        data_tests: [not_null]
+      - name: amount
+        data_tests: [not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_billing__customers')
+                field: customer_id
+      - name: source_charge_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_gateway__events')
+                field: gateway_event_id
+
+  - name: stg_bank__statement_lines
+    description: Bank statement lines in UTC with the gateway reference extracted from free text.
+    columns:
+      - name: bank_line_id
+        data_tests: [unique, not_null]
+      - name: booked_at_utc
+        data_tests: [not_null]
+      - name: amount
+        data_tests: [not_null]
+      - name: reference_quality
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [full, partial, none]
+
+  - name: stg_billing__invoices
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_billing__customers')
+                field: customer_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [paid, open]
+
+  - name: stg_billing__customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]

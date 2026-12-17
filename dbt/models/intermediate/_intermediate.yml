@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: int_gateway__events_enriched
+    description: Succeeded gateway events with contractual fee and source-charge age.
+    columns:
+      - name: gateway_event_id
+        data_tests: [unique, not_null]
+      - name: fee_tier
+        description: Contract tier in force on the charge date (null for refunds / chargebacks).
+
+  - name: int_charges__invoice_matches
+    description: One row per succeeded charge with its invoice (if any) and match method.
+    columns:
+      - name: gateway_event_id
+        data_tests: [unique, not_null]
+      - name: match_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [exact_id, fuzzy_customer_amount, unmatched]
+      - name: invoice_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_billing__invoices')
+                field: invoice_id
+
+  - name: int_gateway__bank_matches
+    description: Strict 1:1 matching between gateway events and bank lines.
+    columns:
+      - name: gateway_event_id
+        data_tests: [unique, not_null]
+      - name: bank_line_id
+        description: A bank line can settle at most one gateway event.
+        data_tests: [unique, not_null]
+      - name: match_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [exact_reference, partial_reference, amount_time]

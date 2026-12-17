@@ -1,0 +1,11 @@
+recon:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('RECON_WAREHOUSE', '../data/warehouse.duckdb') }}"
+      threads: 4
+      attach:
+        - path: "{{ env_var('RECON_RAW_DIR', '../data/raw') }}/billing.duckdb"
+          alias: billing
+          read_only: true

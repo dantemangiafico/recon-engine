@@ -1,0 +1,80 @@
+{
+  "scores": [
+    {
+      "error_type": "duplicate_charge",
+      "detector": "rule",
+      "injected": 625,
+      "flagged": 625,
+      "true_positives": 625,
+      "precision": 1.0,
+      "recall": 1.0,
+      "injected_impact_usd": 129275.15,
+      "detected_impact_usd": 129275.15
+    },
+    {
+      "error_type": "settlement_without_invoice",
+      "detector": "rule",
+      "injected": 500,
+      "flagged": 500,
+      "true_positives": 500,
+      "precision": 1.0,
+      "recall": 1.0,
+      "injected_impact_usd": 117609.28,
+      "detected_impact_usd": 117609.28
+    },
+    {
+      "error_type": "fee_overcharge",
+      "detector": "rule",
+      "injected": 625,
+      "flagged": 625,
+      "true_positives": 625,
+      "precision": 1.0,
+      "recall": 1.0,
+      "injected_impact_usd": 1530.59,
+      "detected_impact_usd": 1530.59
+    },
+    {
+      "error_type": "missing_settlement",
+      "detector": "rule",
+      "injected": 375,
+      "flagged": 387,
+      "true_positives": 371,
+      "precision": 0.9587,
+      "recall": 0.9893,
+      "injected_impact_usd": 84559.13,
+      "detected_impact_usd": 84305.77
+    },
+    {
+      "error_type": "expired_chargeback",
+      "detector": "rule",
+      "injected": 188,
+      "flagged": 188,
+      "true_positives": 188,
+      "precision": 1.0,
+      "recall": 1.0,
+      "injected_impact_usd": 33983.65,
+      "detected_impact_usd": 33983.65
+    },
+    {
+      "error_type": "fragmented_refund",
+      "detector": "isolation_forest",
+      "injected": 188,
+      "flagged": 506,
+      "true_positives": 188,
+      "precision": 0.3715,
+      "recall": 1.0,
+      "injected_impact_usd": 40607.98,
+      "detected_impact_usd": 40607.98
+    }
+  ],
+  "ml_flags_that_are_injected_errors": 0.3715,
+  "rule_queue_size": 2337,
+  "rule_queue_material": 2337,
+  "rule_false_positives": 16,
+  "other_findings": {
+    "unexplained_bank_movement": 12
+  },
+  "injected_errors": 2501,
+  "injected_impact_usd": 407565.78,
+  "detected_impact_usd": 407312.42
+}

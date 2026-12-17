@@ -1,0 +1,41 @@
+name: recon
+version: "1.0.0"
+config-version: 2
+profile: recon
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  bank_utc_offset_hours: -3        # bank statement & billing are stored in local time (UTC-3)
+  amount_tolerance_usd: 0.01       # bank rounding noise
+  match_window_hours: 48           # fuzzy match window gateway <-> bank
+  amount_time_match_rounds: 3      # mutual-best rounds when there is no reference
+  invoice_window_days: 30          # fuzzy match window charge <-> invoice
+  settlement_grace_hours: 72       # events newer than cutoff - grace are "in transit", not missing
+  chargeback_window_days: 120      # contractual dispute window
+  materiality_abs_usd: 15          # alert only if impact >= 15 USD ...
+  materiality_pct: 0.005           # ... or >= 0.5% of the transaction
+
+models:
+  recon:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+
+seeds:
+  recon:
+    fee_contracts:
+      +column_types:
+        tier: varchar
+        valid_from: date
+        valid_to: date
+        pct_fee: decimal(6, 4)
+        fixed_fee_usd: decimal(8, 2)

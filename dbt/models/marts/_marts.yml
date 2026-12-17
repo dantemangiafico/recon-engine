@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: fct_reconciliation
+    description: >
+      One row per succeeded gateway event joined to its invoice and bank line.
+      settlement_status: settled | in_transit | not_settled | amount_mismatch.
+    columns:
+      - name: gateway_event_id
+        data_tests: [unique, not_null]
+      - name: settlement_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [settled, in_transit, not_settled, amount_mismatch]
+
+  - name: fct_discrepancies
+    description: Prioritised review queue of revenue-leakage findings, with impact and evidence.
+    columns:
+      - name: discrepancy_id
+        data_tests: [unique, not_null]
+      - name: discrepancy_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - duplicate_charge
+                  - settlement_without_invoice
+                  - fee_overcharge
+                  - missing_settlement
+                  - settlement_amount_mismatch
+                  - expired_chargeback
+                  - unexplained_bank_movement
+      - name: impact_usd
+        data_tests:
+          - not_null
+          - positive_amount
+      - name: priority_rank
+        data_tests: [unique, not_null]
+
+  - name: rpt_leakage_monthly
+    description: Monthly leakage by type for the month-end close.
